@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CTR Prediction | ConnectSphere Digital</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #4a90e2, #50c9c3);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+      padding: 40px 35px;
+      width: 420px;
+      max-width: 95%;
+      text-align: center;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #222;
+    }
+
+    p {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 25px;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      outline: none;
+      transition: 0.3s;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus {
+      border-color: #4a90e2;
+      box-shadow: 0 0 5px rgba(74, 144, 226, 0.3);
+    }
+
+    button {
+      width: 100%;
+      background: #4a90e2;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 5px;
+    }
+
+    button:hover {
+      background: #357ABD;
+    }
+
+    .result {
+      margin-top: 25px;
+      font-size: 18px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .success {
+      color: #28a745;
+    }
+
+    .fail {
+      color: #dc3545;
+    }
+
+    .loading {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #4a90e2;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 0.9s linear infinite;
+      margin: auto;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    footer {
+      margin-top: 25px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 30px 20px;
+        width: 95%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>CTR Prediction</h1>
+    <p>Predict if a user is likely to click on an ad based on behavior & demographics.</p>
+
+    <div class="input-group">
+      <label for="time">🕒 Daily Time Spent on Site (mins)</label>
+      <input type="number" id="time" placeholder="e.g., 80">
+    </div>
+
+    <div class="input-group">
+      <label for="age">🎯 Age</label>
+      <input type="number" id="age" placeholder="e.g., 30">
+    </div>
+
+    <div class="input-group">
+      <label for="income">💰 Area Income ($)</label>
+      <input type="number" id="income" placeholder="e.g., 60000">
+    </div>
+
+    <div class="input-group">
+      <label for="internet">🌐 Daily Internet Usage (mins)</label>
+      <input type="number" id="internet" placeholder="e.g., 200">
+    </div>
+
+    <div class="input-group">
+      <label for="gender">👤 Gender</label>
+      <select id="gender">
+        <option value="">Select Gender</option>
+        <option value="1">Male</option>
+        <option value="0">Female</option>
+      </select>
+    </div>
+
+    <button id="predictBtn">Predict Click Probability</button>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Analyzing data...</p>
+    </div>
+
+    <div class="result" id="result"></div>
+
+    <footer>© 2025 ConnectSphere Digital | Predictive CTR Model</footer>
+  </div>
+
+  <script>
+    const predictBtn = document.getElementById('predictBtn');
+    const loading = document.getElementById('loading');
+    const result = document.getElementById('result');
+
+    predictBtn.addEventListener('click', () => {
+      const time = parseFloat(document.getElementById('time').value);
+      const age = parseFloat(document.getElementById('age').value);
+      const income = parseFloat(document.getElementById('income').value);
+      const internet = parseFloat(document.getElementById('internet').value);
+      const gender = parseInt(document.getElementById('gender').value);
+
+      // Input validation
+      if (isNaN(time) || isNaN(age) || isNaN(income) || isNaN(internet) || isNaN(gender)) {
+        result.style.display = 'block';
+        result.innerHTML = "⚠ Please fill out all fields correctly.";
+        result.className = 'result fail';
+        return;
+      }
+
+      // Show loading spinner
+      result.style.display = 'none';
+      loading.style.display = 'block';
+
+      // Simulate API or prediction delay
+      setTimeout(() => {
+        loading.style.display = 'none';
+
+        // Simulated logistic regression scoring
+        const score = (time * 0.03) + (income * 0.00001) + (internet * 0.02) - (age * 0.05) + (gender * 0.1);
+
+        result.style.display = 'block';
+        if (score > 5) {
+          result.innerHTML = "✅ User is <span class='success'>Likely to Click</span> on the Ad.";
+          result.className = 'result success';
+        } else {
+          result.innerHTML = "❌ User is <span class='fail'>Unlikely to Click</span> on the Ad.";
+          result.className = 'result fail';
+        }
+      }, 1200);
+    });
+  </script>
+</body>
+</html>
